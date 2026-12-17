@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SponsorMatch — Sponsor a shelter pet, see your impact</title>
+<meta name="description" content="AI-matched pet sponsorship: find a shelter pet that fits you, fund its food and care week by week.">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2a313c;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#f0b429;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+header{padding:28px 18px 10px;max-width:980px;margin:auto}
+h1{margin:0 0 6px;font-size:30px}h1 span{color:var(--accent)}
+.sub{color:var(--muted);max-width:640px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;font-size:14px}
+.stat b{color:var(--accent2);font-size:18px;display:block}
+main{max-width:980px;margin:auto;padding:14px 18px 60px}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
+.filters h2{margin:0 0 10px;font-size:17px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+select,input[type=range]{background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:15px}
+button{background:var(--accent);color:#06251a;border:0;border-radius:9px;padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer}
+button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:190px;object-fit:cover;background:#222}
+.noimg{height:190px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:#1c232e;font-size:14px;padding:12px;text-align:center}
+.body{padding:13px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.name{font-weight:700;font-size:17px}.meta{color:var(--muted);font-size:13px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.badge.need{color:#ffb4a2;border-color:#6e3a2e}.badge.appeal{color:#9fe8c9;border-color:#245c46}
+.impact{font-size:14px;background:#10161f;border:1px dashed var(--line);border-radius:9px;padding:9px 11px}
+.impact b{color:var(--accent2)}
+.match{font-size:13px;color:var(--accent)}
+.card button{margin-top:auto}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;max-width:420px;width:92%;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.note{font-size:13px;color:var(--muted)}
+footer{max-width:980px;margin:auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
+.amts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.amts button{background:#0d1117;color:var(--text);border:1px solid var(--line);font-weight:600}
+.amts button.sel{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sponsor<span>Match</span></h1>
+  <p class="sub">Most shelter pets wait months for a home. SponsorMatch pairs you with a pet that fits your heart — and shows exactly what your sponsorship covers, week by week.</p>
+  <div class="stats">
+    <div class="stat"><b>14,993</b>real shelter profiles analysed</div>
+    <div class="stat"><b>23%</b>adopted within 30 days</div>
+    <div class="stat"><b>28%</b>still waiting after 100 days</div>
+  </div>
+</header>
+<main>
+  <section class="filters" aria-label="Find your match">
+    <h2>Find your match</h2>
+    <div class="row">
+      <div><label for="species">I lean toward</label>
+        <select id="species"><option value="">Any pet</option><option>Dog</option><option>Cat</option></select></div>
+      <div><label for="size">Size</label>
+        <select id="size"><option value="">Any size</option><option value="1">Small</option><option value="2">Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></div>
+      <div><label for="age">Age</label>
+        <select id="age"><option value="">Any age</option><option value="baby">Baby (≤6 mo)</option><option value="young">Young (7–24 mo)</option><option value="adult">Adult (2–7 yr)</option><option value="senior">Senior (7+ yr)</option></select></div>
+      <div><label for="budget">Monthly budget: $<span id="budgetVal">50</span></label>
+        <input type="range" id="budget" min="10" max="200" step="5" value="50"></div>
+      <button id="matchBtn" type="button">Match me</button>
+    </div>
+    <p class="note">Ranking blends two AI signals trained on 14,993 real PetFinder.my profiles: adoption appeal and sponsorship need — so long-waiting pets are never buried. Suggested amounts use stated weekly care-cost assumptions (the dataset contains no donation records).</p>
+  </section>
+  <p id="resultLine" class="note" role="status"></p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+<footer>
+  <p>SponsorMatch is a demonstration built for the Kaggle PetFinder.my “AI Fur Good” hackathon on the official starter datasets. Pet profiles and photos are historical competition data; sponsorship actions here are a mock flow and do not process payments. Adoption appeal = model probability of adoption within 30 days; need = probability of a long wait (≥90 days). Models: gradient boosting on profile + photo features, 5-fold cross-validated. Photo appeal from a model trained on 9,912 Pawpularity photos.</p>
+</footer>
+<dialog id="sponsorDlg">
+  <h3 id="dlgTitle">Sponsor</h3>
+  <p id="dlgImpact" class="impact"></p>
+  <label>Choose a monthly amount (USD)</label>
+  <div class="amts" id="amts"></div>
+  <p class="note">Demo checkout — no payment is processed. In production this connects to the shelter's payment provider; 100% of the stated amount funds food, vaccination and care for this pet.</p>
+  <div class="row"><button id="confirmBtn" type="button">Confirm sponsorship</button>
+  <button id="closeBtn" type="button" style="background:#0d1117;color:var(--text);border:1px solid var(--line)">Not now</button></div>
+  <p id="dlgDone" class="match" role="status"></p>
+</dialog>
+<script>
+const $=s=>document.querySelector(s);
+let PETS=[], current=null, chosenAmt=0;
+function ageLabel(m){return m<12?m+" mo":(m/12).toFixed(m%12?1:0)+" yr"}
+function sizeLabel(s){return ["","Small","Medium","Large","Extra large"][s]||""}
+function matchScore(p){
+  const sp=$("#species").value, sz=$("#size").value, ag=$("#age").value, bud=+$("#budget").value;
+  let s=p.score, why=[];
+  if(sp){ if(p.species===sp){s+=18;why.push(sp.toLowerCase()+" lover match")} else s-=25; }
+  if(sz){ if(String(p.size)===sz){s+=10;why.push(sizeLabel(p.size).toLowerCase()+" size")} else s-=8; }
+  if(ag){ const b=p.age<=6?"baby":p.age<=24?"young":p.age<=84?"adult":"senior";
+    if(b===ag){s+=10;why.push(ag+" age")} else s-=6; }
+  const monthly=p.weekly*4.33;
+  if(monthly<=bud){s+=8;why.push("fits your $"+bud+"/mo budget")} else s-=Math.min(15,(monthly-bud)/8);
+  return {s,why};
+}
+function render(){
+  const scored=PETS.map(p=>({p,...matchScore(p)})).sort((a,b)=>b.s-a.s).slice(0,24);
+  $("#resultLine").textContent="Showing your top "+scored.length+" matches from 60 featured pets (of 14,993 scored). Long-waiting pets are boosted by need, not buried.";
+  $("#grid").innerHTML=scored.map(({p,why})=>`
+   <article class="card">
+    ${p.photo?`<img src="${p.photo}" alt="Photo of ${p.name}" loading="lazy">`:`<div class="noimg">No photo yet — pets without photos wait longest. Your sponsorship helps this pet get seen.</div>`}
+    <div class="body">
+      <div class="name">${p.name}</div>
+      <div class="meta">${p.species} · ${p.breed} · ${ageLabel(p.age)} · ${sizeLabel(p.size)}</div>
+      <div class="badges">
+        <span class="badge appeal">Appeal ${Math.round(p.pFast*100)}%</span>
+        <span class="badge need">Long-wait risk ${Math.round(p.pSlow*100)}%</span>
+        ${p.photoAppeal!=null?`<span class="badge">Photo appeal ${Math.round(p.photoAppeal)}</span>`:""}
+      </div>
+      ${why.length?`<div class="match">♥ ${why.join(" · ")}</div>`:""}
+      <div class="impact"><b>$${p.suggested}</b> covers <b>${p.weeks} weeks</b> of food &amp; care ($${p.weekly}/week).</div>
+      <button type="button" data-sponsor="${p.id}">Sponsor ${p.name.split(" ")[0]}</button>
+    </div>
+   </article>`).join("");
+  document.querySelectorAll("[data-sponsor]").forEach(b=>b.addEventListener("click",()=>openDlg(b.dataset.sponsor)));
+}
+function openDlg(id){
+  current=PETS.find(p=>p.id===id); if(!current)return;
+  $("#dlgTitle").textContent="Sponsor "+current.name;
+  $("#dlgImpact").innerHTML=`<b>$${current.suggested}</b> covers <b>${current.weeks} weeks</b> of food &amp; care for ${current.name} ($${current.weekly}/week). Monthly sponsorship keeps the bowl full until adoption.`;
+  const opts=[Math.round(current.weekly*2),current.suggested,current.suggested*2];
+  chosenAmt=current.suggested;
+  $("#amts").innerHTML=opts.map(a=>`<button type="button" data-amt="${a}" class="${a===chosenAmt?"sel":""}">$${a}</button>`).join("");
+  document.querySelectorAll("[data-amt]").forEach(b=>b.addEventListener("click",()=>{chosenAmt=+b.dataset.amt;
+    document.querySelectorAll("[data-amt]").forEach(x=>x.classList.toggle("sel",+x.dataset.amt===chosenAmt));}));
+  $("#dlgDone").textContent="";
+  $("#sponsorDlg").showModal();
+}
+$("#confirmBtn").addEventListener("click",()=>{
+  $("#dlgDone").textContent=`Thank you! Your $${chosenAmt} sponsorship for ${current.name} is recorded (demo — no payment processed).`;
+});
+$("#closeBtn").addEventListener("click",()=>$("#sponsorDlg").close());
+$("#budget").addEventListener("input",e=>$("#budgetVal").textContent=e.target.value);
+$("#matchBtn").addEventListener("click",render);
+fetch("data.json").then(r=>r.json()).then(d=>{PETS=d;render();}).catch(()=>{$("#resultLine").textContent="Could not load pet data.";});
+</script>
+</body>
+</html>
