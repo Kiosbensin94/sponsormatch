@@ -50,8 +50,8 @@ footer{max-width:980px;margin:auto;padding:0 18px 40px;color:var(--muted);font-s
   <p class="sub">Most shelter pets wait months for a home. SponsorMatch pairs you with a pet that fits your heart — and shows exactly what your sponsorship covers, week by week.</p>
   <div class="stats">
     <div class="stat"><b>14,993</b>real shelter profiles analysed</div>
-    <div class="stat"><b>23%</b>adopted within 30 days</div>
-    <div class="stat"><b>28%</b>still waiting after 100 days</div>
+    <div class="stat"><b>23.3%</b>adopted within 30 days</div>
+    <div class="stat"><b>28.0%</b>still waiting after 100 days</div>
   </div>
 </header>
 <main>
@@ -74,7 +74,7 @@ footer{max-width:980px;margin:auto;padding:0 18px 40px;color:var(--muted);font-s
   <section class="grid" id="grid" aria-live="polite"></section>
 </main>
 <footer>
-  <p>SponsorMatch is a demonstration built for the Kaggle PetFinder.my “AI Fur Good” hackathon on the official starter datasets. Pet profiles and photos are historical competition data; sponsorship actions here are a mock flow and do not process payments. Adoption appeal = model probability of adoption within 30 days; need = probability of a long wait (≥90 days). Models: gradient boosting on profile + photo features, 5-fold cross-validated. Photo appeal from a model trained on 9,912 Pawpularity photos.</p>
+  <p>SponsorMatch is a demonstration built for the Kaggle PetFinder.my “AI Fur Good” hackathon on the official starter datasets. Pet profiles and photos are historical competition data; sponsorship actions here are a mock flow and do not process payments. Adoption appeal = model probability of adoption within 30 days; need = probability of a long wait (≥90 days). Models: gradient boosting on listing-time profile fields, 5-fold cross-validated (photo features tested — no reliable lift, so shipped probabilities are profile-only). Photo appeal from a model trained on 9,912 Pawpularity photos.</p>
 </footer>
 <dialog id="sponsorDlg">
   <h3 id="dlgTitle">Sponsor</h3>
